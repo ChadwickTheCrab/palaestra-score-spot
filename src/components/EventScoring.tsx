@@ -71,12 +71,12 @@ function SortableEventItem({ event, index, meet, onSelect }: SortableEventItemPr
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative w-full p-4 rounded-xl border-2 transition-all flex items-center gap-4 bg-surface
+      className={`relative w-full p-4 rounded-xl border-2 transition-all flex items-center gap-4 bg-surface cursor-pointer
         ${isCompleted 
-          ? 'border-accent/50 bg-accent/10 cursor-default' 
-          : 'border-outline hover:border-accent hover:bg-accent/5 cursor-pointer'
+          ? 'border-accent/50 bg-accent/10 hover:border-accent hover:bg-accent/15' 
+          : 'border-outline hover:border-accent hover:bg-accent/5'
         }`}
-      onClick={() => !isCompleted && onSelect(event)}
+      onClick={() => onSelect(event)}
     >
       {isCompleted && (
         <div className="absolute top-2 right-2 w-6 h-6 bg-accent rounded-full flex items-center justify-center">
@@ -108,7 +108,7 @@ function SortableEventItem({ event, index, meet, onSelect }: SortableEventItemPr
         )}
         {isCompleted && (
           <div className="text-xs text-accent font-medium">
-            Complete ✓
+            Complete ✓ · tap to edit
           </div>
         )}
       </div>
@@ -267,7 +267,6 @@ export function EventScoring({
   };
 
   const handleEventClick = (event: EventType) => {
-    if (meet.eventScores[event].completed) return;
     setActiveEvent(event);
     onSelectEvent(event);
   };
@@ -483,7 +482,9 @@ export function EventScoring({
                     {EVENT_CONFIG[activeEvent].label}
                   </h3>
                   <p className="text-sm text-on-surface-variant">
-                    Enter scores for each gymnast
+                    {meet.eventScores[activeEvent].completed
+                      ? 'Completed — changes save automatically'
+                      : 'Enter scores for each gymnast'}
                   </p>
                 </div>
               </div>
@@ -549,7 +550,20 @@ export function EventScoring({
 
           {/* Complete Event Button */}
           <div className="pt-4 space-y-3">
-            {isEventFullyScored(activeEvent) ? (
+            {meet.eventScores[activeEvent].completed ? (
+              <button
+                onClick={() => {
+                  setActiveEvent(null);
+                  onSelectEvent(null);
+                }}
+                className="w-full py-4 bg-accent text-on-primary rounded-xl font-semibold
+                           flex items-center justify-center gap-2 shadow-lg shadow-accent/20"
+              >
+                <Check className="w-5 h-5" />
+                Done Editing {EVENT_CONFIG[activeEvent].label}
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            ) : isEventFullyScored(activeEvent) ? (
               <button
                 onClick={() => {
                   onEventComplete(activeEvent);
@@ -571,16 +585,18 @@ export function EventScoring({
               </div>
             )}
             
-            <button
-              onClick={() => {
-                setActiveEvent(null);
-                onSelectEvent(null);
-              }}
-              className="w-full py-3 text-on-surface-variant hover:text-on-surface
-                         rounded-xl font-medium transition-colors"
-            >
-              Save & Continue Later
-            </button>
+            {!meet.eventScores[activeEvent].completed && (
+              <button
+                onClick={() => {
+                  setActiveEvent(null);
+                  onSelectEvent(null);
+                }}
+                className="w-full py-3 text-on-surface-variant hover:text-on-surface
+                           rounded-xl font-medium transition-colors"
+              >
+                Save & Continue Later
+              </button>
+            )}
           </div>
         </div>
       )}
